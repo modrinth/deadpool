@@ -14,6 +14,7 @@ use std::{
 
 use deadpool_runtime::Runtime;
 use tokio::sync::{Semaphore, TryAcquireError};
+use tracing::{Instrument, info_span};
 
 use crate::{
     Status,
@@ -100,6 +101,7 @@ impl<M: Manager, W: From<Object<M>>> Pool<M, W> {
     /// # Errors
     ///
     /// See [`PoolError`] for details.
+    #[tracing::instrument(name = "pool.get", skip(self, timeouts))]
     pub async fn timeout_get(&self, timeouts: &Timeouts) -> Result<W, PoolError<M::Error>> {
         let _ = self.inner.users.fetch_add(1, Ordering::Relaxed);
         let users_guard = DropGuard(|| {
@@ -112,6 +114,8 @@ impl<M: Manager, W: From<Object<M>>> Pool<M, W> {
         };
 
         let permit = if non_blocking {
+            let _span = info_span!("semaphore.try_acquire").entered();
+
             self.inner.semaphore.try_acquire().map_err(|e| match e {
                 TryAcquireError::Closed => PoolError::Closed,
                 TryAcquireError::NoPermits => PoolError::Timeout(TimeoutType::Wait),
@@ -129,6 +133,7 @@ impl<M: Manager, W: From<Object<M>>> Pool<M, W> {
                         .map_err(|_| PoolError::Closed)
                 },
             )
+            .instrument(info_span!("semaphore.acquire"))
             .await?
         };
 
@@ -138,9 +143,13 @@ impl<M: Manager, W: From<Object<M>>> Pool<M, W> {
                 QueueMode::Lifo => self.inner.slots.lock().unwrap().vec.pop_back(),
             };
             let inner_obj = if let Some(inner_obj) = inner_obj {
-                self.try_recycle(timeouts, inner_obj).await?
+                self.try_recycle(timeouts, inner_obj)
+                    .instrument(info_span!("object.try_recycle"))
+                    .await?
             } else {
-                self.try_create(timeouts).await?
+                self.try_create(timeouts)
+                    .instrument(info_span!("object.try_create"))
+                    .await?
             };
             if let Some(inner_obj) = inner_obj {
                 break inner_obj;

@@ -32,6 +32,7 @@ deadpool-runtime = { version = "0.1", path = "../deadpool-runtime" }
 # `tokio::sync::Semaphore`. No other features of `tokio` are enabled or used
 # unless the `rt_tokio_1` feature is enabled.
 tokio = { version = "1.5", features = ["sync"] }
+tracing = { version = "0.1" }
 
 [dev-dependencies]
 async-std = { version = "1.0", features = ["attributes"] }
