@@ -12,6 +12,7 @@ use redis::{IntoConnectionInfo, RedisError, RedisResult, aio::ConnectionLike};
 use redis;
 pub use redis::cluster::{ClusterClient, ClusterClientBuilder};
 pub use redis::cluster_async::ClusterConnection;
+use redis::cluster_read_routing::RandomReplicaStrategy;
 
 pub use self::config::{Config, ConfigError};
 
@@ -129,7 +130,7 @@ impl Manager {
     ) -> RedisResult<Self> {
         let mut client = ClusterClientBuilder::new(params);
         if read_from_replicas {
-            client = client.read_from_replicas();
+            client = client.read_routing_strategy(RandomReplicaStrategy);
         }
         Ok(Self {
             client: client.build()?,
