@@ -1,4 +1,5 @@
 #![cfg(all(feature = "sentinel", feature = "serde"))]
+#![recursion_limit = "256"]
 
 use futures::FutureExt;
 use redis::cmd;

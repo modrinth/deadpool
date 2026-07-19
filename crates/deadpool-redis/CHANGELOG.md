@@ -9,7 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Add `Manager::new_with_config` method
+- Update `redis` dependency to version `1.4.1`
+- Re-export the `redis` features added in version 1:
+  - `bloom`
+  - `entra-id`
+  - `token-based-authentication`
+
+## [0.23.0] - 2026-02-18
+
+- Update `redis` dependency to version `1`
 - Bump up MSRV to `1.85` and Rust edition to `2024`
+- Remove support for `async-std`
+- Add support for `smol` runtime
+- Re-export `redis` features:
+  - `ahash`
+  - `bigdecimal`
+  - `rust_decimal`
 
 ## [0.22.1] - 2026-01-12
 

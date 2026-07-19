@@ -1,6 +1,6 @@
 [package]
 name = "deadpool-redis"
-version = "0.22.1"
+version = "0.23.0"
 edition = "2024"
 rust-version = "1.85"
 authors = [
@@ -20,46 +20,45 @@ rustdoc-args = ["--cfg", "docsrs"]
 [features]
 default = ["rt_tokio_1"]
 rt_tokio_1 = ["deadpool/rt_tokio_1", "tokio-comp"]
-rt_async-std_1 = ["deadpool/rt_async-std_1", "async-std-comp"]
+rt_smol_2 = ["deadpool/rt_smol_2", "smol-comp"]
 serde = ["deadpool/serde", "dep:serde"]
 
 # Re-export of redis features
 acl = ["redis/acl"]
+ahash = ["redis/ahash"]
+bigdecimal = ["redis/bigdecimal"]
+bloom = ["redis/bloom"]
+cache-aio = ["redis/cache-aio"]
+cluster = ["redis/cluster-async"]
+cluster-async = ["cluster"]
+connection-manager = ["redis/connection-manager"]
+entra-id = ["redis/entra-id"]
 geospatial = ["redis/geospatial"]
 json = ["redis/json"]
-cluster = ["redis/cluster-async"]
+num-bigint = ["redis/num-bigint"]
+rust_decimal = ["redis/rust_decimal"]
 script = ["redis/script"]
+sentinel = ["redis/sentinel", "dep:tokio", "tokio/sync"]
+smol-comp = ["redis/smol-comp"]
+smol-native-tls-comp = ["redis/smol-native-tls-comp"]
+smol-rustls-comp = ["redis/smol-rustls-comp"]
+streams = ["redis/streams"]
 tls-native-tls = ["redis/tls-native-tls"]
 tls-rustls = ["redis/tls-rustls"]
 tls-rustls-insecure = ["redis/tls-rustls-insecure"]
 tls-rustls-webpki-roots = ["redis/tls-rustls-webpki-roots"]
-async-std-comp = ["redis/async-std-comp"]
-async-std-native-tls-comp = ["redis/async-std-native-tls-comp"]
-async-std-rustls-comp = ["redis/async-std-rustls-comp"]
+token-based-authentication = ["redis/token-based-authentication"]
 tokio-comp = ["redis/tokio-comp"]
 tokio-native-tls-comp = ["redis/tokio-native-tls-comp"]
 tokio-rustls-comp = ["redis/tokio-rustls-comp"]
-connection-manager = ["redis/connection-manager"]
-safe_iterators = ["redis/safe_iterators"]
-streams = ["redis/streams"]
-cluster-async = ["cluster"]
-keep-alive = ["redis/keep-alive"]
-sentinel = ["redis/sentinel", "dep:tokio", "tokio/sync"]
-tcp_nodelay = ["redis/tcp_nodelay"]
-vector-sets = ["redis/vector-sets"]
-num-bigint = ["redis/num-bigint"]
-disable-client-setinfo = ["redis/disable-client-setinfo"]
-cache-aio = ["redis/cache-aio"]
-smol-comp = ["redis/smol-comp"]
-smol-native-tls-comp = ["redis/smol-native-tls-comp"]
-smol-rustls-comp = ["redis/smol-rustls-comp"]
 uuid = ["redis/uuid"]
+vector-sets = ["redis/vector-sets"]
 
 [dependencies]
 deadpool = { path = "../deadpool", version = "0.12.0", default-features = false, features = [
     "managed",
 ] }
-redis = { version = "0.32", default-features = false, features = ["aio"] }
+redis = { version = "1.4.1", default-features = false, features = ["aio"] }
 serde = { package = "serde", version = "1.0", features = [
     "derive",
 ], optional = true }
@@ -70,7 +69,5 @@ tracing = { version = "0.1" }
 config = { version = "0.15", features = ["json"] }
 dotenvy = "0.15.0"
 futures = "0.3.15"
-redis = { version = "0.32", default-features = false, features = [
-    "tokio-comp",
-] }
+redis = { version = "1.4.1", default-features = false, features = ["tokio-comp"] }
 tokio = { version = "1.6", features = ["macros", "rt-multi-thread", "sync"] }
